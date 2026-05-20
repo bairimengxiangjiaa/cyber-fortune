@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>赛博算命 | Cyber Fortune</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0a0a0f;
+            color: #e0d0ff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background:
+                radial-gradient(ellipse at 20% 50%, rgba(88, 28, 135, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(15, 82, 186, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(139, 0, 139, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #a855f7, #6366f1, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(168, 85, 247, 0.3);
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: #8b7faa;
+            font-size: 0.9rem;
+            letter-spacing: 0.3em;
+        }
+
+        .form-section {
+            background: rgba(15, 15, 30, 0.8);
+            border: 1px solid rgba(168, 85, 247, 0.2);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            color: #a78bfa;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            background: rgba(30, 30, 60, 0.6);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            border-radius: 8px;
+            color: #e0d0ff;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #a855f7;
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #7c3aed, #6366f1);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-family: inherit;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 0.1em;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(124, 58, 237, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-section {
+            background: rgba(15, 15, 30, 0.8);
+            border: 1px solid rgba(168, 85, 247, 0.2);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            display: none;
+        }
+
+        .result-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+        }
+
+        .result-name {
+            font-size: 1.3rem;
+            color: #a855f7;
+        }
+
+        .result-age {
+            color: #8b7faa;
+        }
+
+        .result-reply {
+            line-height: 1.8;
+            color: #d4c5f0;
+        }
+
+        .history-section {
+            margin-bottom: 2rem;
+        }
+
+        .history-title {
+            color: #a78bfa;
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .history-title::before {
+            content: '📜';
+        }
+
+        .history-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .history-card {
+            background: rgba(15, 15, 30, 0.6);
+            border: 1px solid rgba(168, 85, 247, 0.15);
+            border-radius: 10px;
+            padding: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .history-card:hover {
+            border-color: rgba(168, 85, 247, 0.4);
+            transform: translateX(5px);
+        }
+
+        .history-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 0.8rem;
+            font-size: 0.9rem;
+        }
+
+        .history-name {
+            color: #a855f7;
+        }
+
+        .history-age {
+            color: #8b7faa;
+        }
+
+        .history-reply {
+            color: #b8a8d0;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .error {
+            color: #f87171;
+            background: rgba(248, 113, 113, 0.1);
+            border: 1px solid rgba(248, 113, 113, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .disclaimer {
+            text-align: center;
+            padding: 2rem;
+            color: #6b5f80;
+            font-size: 0.8rem;
+            border-top: 1px solid rgba(168, 85, 247, 0.1);
+            margin-top: 2rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(168, 85, 247, 0.3);
+            border-radius: 50%;
+            border-top-color: #a855f7;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 0.5rem;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>赛博算命</h1>
+            <div class="subtitle">CYBER FORTUNE TELLER</div>
+        </header>
+
+        <section class="form-section">
+            <form id="fortuneForm">
+                <div class="form-group">
+                    <label for="name">施主芳名</label>
+                    <input type="text" id="name" name="name" placeholder="请输入您的姓名" required>
+                </div>
+                <div class="form-group">
+                    <label for="age">芳龄几何</label>
+                    <input type="number" id="age" name="age" placeholder="请输入您的年龄" min="1" max="150" required>
+                </div>
+                <button type="submit" id="submitBtn">窥探天机</button>
+            </form>
+        </section>
+
+        <div class="error" id="error"></div>
+
+        <section class="result-section" id="resultSection">
+            <div class="result-header">
+                <span class="result-name" id="resultName"></span>
+                <span class="result-age" id="resultAge"></span>
+            </div>
+            <div class="result-reply" id="resultReply"></div>
+        </section>
+
+        <section class="history-section">
+            <div class="history-title">天机墙</div>
+            <div class="history-grid" id="historyGrid"></div>
+        </section>
+
+        <footer class="disclaimer">
+            本产品仅供娱乐，不构成任何建议<br>
+            天机不可尽泄，命运掌握在自己手中
+        </footer>
+    </div>
+
+    <script>
+        const form = document.getElementById('fortuneForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const errorDiv = document.getElementById('error');
+        const resultSection = document.getElementById('resultSection');
+        const resultName = document.getElementById('resultName');
+        const resultAge = document.getElementById('resultAge');
+        const resultReply = document.getElementById('resultReply');
+        const historyGrid = document.getElementById('historyGrid');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById('name').value.trim();
+            const age = parseInt(document.getElementById('age').value);
+
+            if (!name || !age) {
+                showError('姓名与年龄乃天机之钥，缺一不可');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="loading"></span>正在窥探天机...';
+            hideError();
+            resultSection.classList.remove('active');
+
+            try {
+                const res = await fetch('/fortune', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, age })
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    throw new Error(data.detail || '天机获取失败');
+                }
+
+                resultName.textContent = data.name;
+                resultAge.textContent = `${data.age}岁`;
+                resultReply.textContent = data.reply;
+                resultSection.classList.add('active');
+
+                loadHistory();
+            } catch (err) {
+                showError(err.message);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '窥探天机';
+            }
+        });
+
+        async function loadHistory() {
+            try {
+                const res = await fetch('/history');
+                const data = await res.json();
+
+                historyGrid.innerHTML = data.map(item => `
+                    <div class="history-card">
+                        <div class="history-meta">
+                            <span class="history-name">${escapeHtml(item.name)}</span>
+                            <span class="history-age">${item.age}岁</span>
+                        </div>
+                        <div class="history-reply">${escapeHtml(item.reply)}</div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error('加载历史记录失败:', err);
+            }
+        }
+
+        function showError(msg) {
+            errorDiv.textContent = msg;
+            errorDiv.style.display = 'block';
+        }
+
+        function hideError() {
+            errorDiv.style.display = 'none';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        document.addEventListener('DOMContentLoaded', loadHistory);
+    </script>
+</body>
+</html>
